@@ -40,5 +40,5 @@ COPY . .
 
 EXPOSE 8000
 
-# Usamos el comando que ya tienes definido para el desarrollo
-CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Respeta la variable PORT inyectada por PrimCloud/Railway/Render o usa 8000 por defecto
+CMD ["sh", "-c", "uvicorn src.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

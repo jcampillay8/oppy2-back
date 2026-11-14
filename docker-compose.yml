@@ -26,6 +26,8 @@ services:
         condition: service_started
     networks:
       - chat-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     # Corregido: Eliminada la duplicación y mejorada la cadena de comandos
     command: >
       sh -c "alembic upgrade head; 

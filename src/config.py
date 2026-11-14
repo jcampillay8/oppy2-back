@@ -26,6 +26,13 @@ class GlobalSettings(BaseSettings):
     def get_allowed_origins(self) -> List[str]:
         return [origin.strip() for origin in self.ALLOWED_ORIGINS.split(",")]
 
+    TRUSTED_HOSTS: str = "*"
+    def get_trusted_hosts(self) -> List[str]:
+        return [host.strip() for host in self.TRUSTED_HOSTS.split(",") if host.strip()]
+
+    # --- Acceso Privado (Single-User) ---
+    ALLOWED_USER_EMAIL: Optional[str] = "jcampillayworks@gmail.com"
+
     LOG_LEVEL: int = logging.DEBUG
     SENTRY_DSN: Optional[str] = None
 
@@ -92,8 +99,11 @@ class GlobalSettings(BaseSettings):
     DEEPL_API_KEY: Optional[str] = None
 
     # --- IA ---
-    OPENAI_API_KEY: str
-    GEMINI_API_KEY: str
+    AI_PROVIDER: str = "gemini"  # "gemini" o "ollama"
+    OPENAI_API_KEY: Optional[str] = None
+    GEMINI_API_KEY: Optional[str] = None
+    OLLAMA_BASE_URL: str = "http://localhost:11434/v1"
+    OLLAMA_MODEL: str = "deepseek-r1:8b"
 
     # --- Redis, status, static, AWS (igual que tenías) ---
     REDIS_CACHE_ENABLED: bool = True

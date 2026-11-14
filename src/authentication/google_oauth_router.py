@@ -20,7 +20,7 @@ from src.authentication.services import (
     create_user_session_history,
     create_refresh_token_db_entry
 )
-from src.authentication.utils import create_access_token, create_refresh_token
+from src.authentication.utils import create_access_token, create_refresh_token, is_email_allowed
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +76,12 @@ async def google_mobile_signin(
             )
 
         # ✅ PASO 2: Extraer información (común para ambos flujos)
-        email = id_info.get("email").lower()
+        email = id_info.get("email", "").lower()
+        if not is_email_allowed(email):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Acceso restringido. Esta cuenta no está autorizada."
+            )
         
         # 3. Lógica de base de datos
         user = await get_user_by_email(db_session, email=email)
@@ -107,6 +112,8 @@ async def google_mobile_signin(
             "token_type": "bearer"
         }
 
+    except HTTPException:
+        raise
     except ValueError as e:
         logger.error(f"Error de validación Google: {e}")
         raise HTTPException(status_code=401, detail=f"Token inválido: {str(e)}")
@@ -136,6 +143,11 @@ async def google_auth_callback(
         raise HTTPException(status_code=400, detail="Información de usuario incompleta.")
 
     normalized_email = user_info.get("email").lower()
+    if not is_email_allowed(normalized_email):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Acceso restringido. Esta cuenta no está autorizada."
+        )
     user = await get_user_by_email(db_session, email=normalized_email)
 
     if not user:

@@ -20,7 +20,7 @@ from src.authentication.services import (
     revoke_refresh_token,
     update_user_session_logout_time
 )
-from src.authentication.utils import create_access_token, create_refresh_token
+from src.authentication.utils import create_access_token, create_refresh_token, is_email_allowed
 from src.config import settings
 from src.database import get_async_session
 from src.models import User
@@ -55,6 +55,9 @@ async def login(
 
     if not user:
         raise HTTPException(status_code=401, detail="Credenciales incorrectas")
+
+    if not is_email_allowed(user.email):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acceso denegado. Aplicación de uso privado.")
         
     # 2. Generación de Tokens
     access_token = create_access_token(user.email)
@@ -101,6 +104,8 @@ async def refresh_token(
         user = await get_user_by_refresh_token(db_session, refresh_token)
         if not user:
             raise HTTPException(status_code=401, detail="Session expired or revoked")
+        if not is_email_allowed(user.email):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acceso denegado.")
         
         # 3. Generar nuevo access token
         new_access_token = create_access_token(user.email)
@@ -140,8 +145,9 @@ async def forgot_password(
     background_tasks: BackgroundTasks,
     db_session: AsyncSession = Depends(get_async_session),
 ):
-    # Usamos el nuevo servicio atómico que coordina todo
-    background_tasks.add_task(process_forgot_password, db_session, schema.email)
+    # Usamos el nuevo servicio atómico que coordina todo (solo si el email está autorizado)
+    if is_email_allowed(schema.email):
+        background_tasks.add_task(process_forgot_password, db_session, schema.email)
     return {"message": "Si el email existe, recibirás instrucciones pronto."}
 
 @auth_router.post("/reset-password/")

@@ -8,6 +8,7 @@ from fastapi import Cookie, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.authentication.services import get_user_by_login_identifier
+from src.authentication.utils import is_email_allowed
 from src.config import settings
 from src.database import get_async_session, redis_pool, async_session_maker
 from src.models import User
@@ -48,6 +49,12 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User is not active",
             headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if not is_email_allowed(user.email):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Acceso restringido. Aplicación de uso privado.",
         )
 
     return user
@@ -108,7 +115,7 @@ async def get_current_user_ws(
             
         user = await get_user_by_login_identifier(db_session, login_identifier=login_identifier)
         
-        if not user or user.is_deleted:
+        if not user or user.is_deleted or not is_email_allowed(user.email):
             await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
             return None
             

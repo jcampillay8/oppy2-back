@@ -30,3 +30,12 @@ def create_admin_access_token(subject: str | Any, expires_delta: timedelta = Non
     
     to_encode = {"exp": expire, "sub": str(subject)}
     return jwt.encode(to_encode, settings.ADMIN_SECRET_KEY, settings.ENCRYPTION_ALGORITHM)
+
+
+def is_email_allowed(email: str | None) -> bool:
+    """Verifica si el correo pertenece al usuario autorizado cuando la app está en modo privado."""
+    if not settings.ALLOWED_USER_EMAIL:
+        return True
+    if not email:
+        return False
+    return email.strip().lower() == settings.ALLOWED_USER_EMAIL.strip().lower()

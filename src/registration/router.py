@@ -4,6 +4,7 @@ import logging
 from fastapi import APIRouter, Depends, Form, File, UploadFile, HTTPException, status
 from fastapi.responses import RedirectResponse, HTMLResponse
 from sqlalchemy.ext.asyncio import AsyncSession
+from src.authentication.utils import is_email_allowed
 from src.config import settings
 from src.database import get_async_session
 from src.registration import services as reg_services  # módulo
@@ -27,6 +28,12 @@ async def register_user(
     terms_accepted: bool = Form(...),
     user_image: UploadFile | None = File(None),
 ):
+    if not is_email_allowed(email):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="El registro público está deshabilitado. Acceso privado únicamente.",
+        )
+
     username = email.lower()
     
     user_data = UserRegisterSchema(
