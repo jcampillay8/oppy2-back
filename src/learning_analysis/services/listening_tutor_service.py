@@ -14,8 +14,18 @@ from src.learning_analysis.schemas import (
     ErrorFound,
     TextDifference
 )
-from src.learning_analysis.services.ielts_syllabus import get_ielts_unit_info, get_ielts_unit_markdown
-from src.learning_analysis.services.tutor_service import get_active_focus_by_user, evaluate_translation, load_prompt
+from src.learning_analysis.services.ielts_syllabus import (
+    get_ielts_unit_info,
+    get_ielts_unit_markdown,
+    LEVEL_TITLES,
+)
+from src.learning_analysis.services.tutor_service import (
+    get_active_focus_by_user,
+    evaluate_translation,
+    load_prompt,
+    parse_llm_json,
+    IELTS_TOPICS,
+)
 from src.utils import highlight_differences
 
 logger = logging.getLogger(__name__)
@@ -35,26 +45,33 @@ async def generate_listening_challenge(
     """
     unit_info = get_ielts_unit_info(level, unit)
     unit_title = unit_info["title"] if unit_info else f"Level {level} Unit {unit}"
+    cefr_level = LEVEL_TITLES.get(level, {}).get("cefr", "B1-B2")
     markdown_content = get_ielts_unit_markdown(level, unit) or ""
     context_snippet = markdown_content[:1500] if len(markdown_content) > 1500 else markdown_content
 
+    selected_topic = random.choice(IELTS_TOPICS)
     scenarios = [
-        "En una conversación telefónica laboral",
-        "En un anuncio de aeropuerto o estación",
-        "En una conferencia universitaria",
-        "En una reunión de negocios",
-        "En una entrevista de trabajo",
-        "En un diálogo entre compañeros de estudio"
+        "En una conversación telefónica cotidiana",
+        "En un anuncio de aeropuerto, tren o museo",
+        "En una charla o podcast informativo",
+        "En una conversación entre amigos en una cafetería",
+        "En una entrevista o reseña cultural",
+        "En un diálogo entre compañeros de estudio o colegas",
+        "En un programa de radio sobre ciencia o viajes",
+        "En una recomendación práctica del día a día"
     ]
     random_scenario = random.choice(scenarios)
 
     system_prompt = load_prompt("guided_listening_generator.md")
     user_prompt = (
-        f"Target Category: IELTS Grammar Target\n"
+        f"Target Category: {unit_title}\n"
+        f"CEFR Level: {cefr_level}\n"
+        f"Topic: {selected_topic}\n"
         f"Unit Title: {unit_title}\n"
         f"Grammar Lesson Context Snippet:\n{context_snippet}\n\n"
         f"Specific Scenario: {random_scenario}\n"
-        f"Instruction: Generate a natural English sentence suitable for a listening dictation practice."
+        f"Instruction: Generate a fresh, natural English sentence suitable for a listening dictation practice "
+        f"centered on the Topic '{selected_topic}'. Use the snippet ONLY for the grammar rule; do not copy its examples."
     )
 
     messages = [
@@ -67,10 +84,11 @@ async def generate_listening_challenge(
         messages=messages,
         user_id=user_id,
         caller="ielts_listening_challenge_generator",
-        expect_json=True
+        expect_json=True,
+        temperature=0.85
     )
 
-    data = json.loads(raw_response)
+    data = parse_llm_json(raw_response)
     english_sentence = data.get("english_sentence", "The team worked hard to finish the project on time.").strip()
     context_desc = data.get("context", "Escucha el siguiente audio y escribe exactamente lo que escuchas.")
     grammar_target = data.get("grammar_target", "VerbTenseError")

@@ -5,6 +5,8 @@ Your goal is to evaluate the student's written text, identify grammatical errors
 1. **Student Profile:** Contains their CEFR level and historical error frequencies.
 2. **Student Text:** The text you must evaluate.
 3. **Original Spanish Sentence (optional):** The sentence the student was asked to translate. Use this to understand the intended meaning and tense.
+4. **IELTS Lesson Focus (optional):** The specific IELTS grammar unit the student is practicing. If the student's translation is grammatically valid, do NOT mark it as a hard error just for using another valid phrasing; however, you may mention in `feedback_text` how the target IELTS structure could be applied naturally.
+5. **CEFR Level (optional):** For upper-intermediate/advanced modules (`B2`, `C1`, `C2`), if the student's translation is already grammatically correct (`errors_found` empty), you may include one brief sentence in `feedback_text` prefixed with `🎯 Tip Band 7.5+:` showing an academic collocation or higher-register phrasing — WITHOUT modifying `corrected_text` or adding any error.
 
 ### Error Categories (STRICT)
 You MUST map every error to ONE of these categories. Do not invent new categories:

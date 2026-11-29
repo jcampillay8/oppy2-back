@@ -1,0 +1,182 @@
+[
+  {
+    "id": "fp_contraction_dont",
+    "description": "Natural contraction must not be expanded or penalized",
+    "spanish_sentence": "No sé por qué llegó tarde ayer.",
+    "user_translation": "I don't know why he arrived late yesterday",
+    "grammar_target": "VerbTenseError",
+    "expected_is_correct": true,
+    "forbidden_categories": ["VerbTenseError", "WordOrderError", "VocabularyError"]
+  },
+  {
+    "id": "fp_relative_who_for_whom",
+    "description": "Using 'who' in object relative clause must be accepted as 100% perfect",
+    "spanish_sentence": "El candidato a quien entrevistamos ayer tiene mucha experiencia.",
+    "user_translation": "The candidate who we interviewed yesterday has a lot of experience",
+    "grammar_target": "Relative Pronouns",
+    "expected_is_correct": true,
+    "forbidden_categories": ["WordOrderError", "VocabularyError"]
+  },
+  {
+    "id": "fp_relative_whom",
+    "description": "Using formal 'whom' in object relative clause must be accepted as 100% perfect",
+    "spanish_sentence": "El candidato a quien entrevistamos ayer tiene mucha experiencia.",
+    "user_translation": "The candidate whom we interviewed yesterday has a lot of experience",
+    "grammar_target": "Relative Pronouns",
+    "expected_is_correct": true,
+    "forbidden_categories": ["WordOrderError", "VocabularyError"]
+  },
+  {
+    "id": "fp_relative_omission",
+    "description": "Omitting optional 'that/which' in object relative clause must be accepted",
+    "spanish_sentence": "El conocimiento que adquirimos en ese curso fue muy útil.",
+    "user_translation": "The knowledge we gained in that course was very useful",
+    "grammar_target": "Relative Clauses",
+    "expected_is_correct": true,
+    "forbidden_categories": ["WordOrderError", "VocabularyError"]
+  },
+  {
+    "id": "fp_singular_their",
+    "description": "Singular 'their' with indefinite antecedent must be accepted as 100% perfect",
+    "spanish_sentence": "Cada estudiante debe traer su propio cuaderno.",
+    "user_translation": "Each student must bring their own notebook",
+    "grammar_target": "Pronouns",
+    "expected_is_correct": true,
+    "forbidden_categories": ["VocabularyError", "WordOrderError"]
+  },
+  {
+    "id": "fp_demonstrative_that",
+    "description": "Spanish 'ese/esa' translated as 'that' must never be changed to 'this'",
+    "spanish_sentence": "Ese restaurante sirve la mejor pasta de la ciudad.",
+    "user_translation": "That restaurant serves the best pasta in the city",
+    "grammar_target": "Demonstratives",
+    "expected_is_correct": true,
+    "forbidden_categories": ["VocabularyError", "ArticleUsageError"]
+  },
+  {
+    "id": "fp_numbers_digits_vs_words",
+    "description": "Numbers written as words or digits are both valid",
+    "spanish_sentence": "Compré doce manzanas en el mercado.",
+    "user_translation": "I bought 12 apples at the market",
+    "grammar_target": "Nouns",
+    "expected_is_correct": true,
+    "forbidden_categories": ["VocabularyError"]
+  },
+  {
+    "id": "fp_preserve_intensifier",
+    "description": "Valid intensifiers like 'very' must not be stripped",
+    "spanish_sentence": "Visitamos un museo muy interesante durante el viaje.",
+    "user_translation": "We visited a very interesting museum during the trip",
+    "grammar_target": "Adjectives",
+    "expected_is_correct": true,
+    "forbidden_categories": ["VocabularyError", "WordOrderError"]
+  },
+  {
+    "id": "fp_valid_present_continuous",
+    "description": "Spanish present tense can validly map to English present continuous",
+    "spanish_sentence": "Cocino la cena mientras escucho música.",
+    "user_translation": "I'm cooking dinner while I listen to music",
+    "grammar_target": "VerbTenseError",
+    "expected_is_correct": true,
+    "forbidden_categories": ["VerbTenseError"]
+  },
+  {
+    "id": "fp_no_trailing_period",
+    "description": "Missing final period should not be marked as a grammar error",
+    "spanish_sentence": "Mañana correremos en el parque.",
+    "user_translation": "Tomorrow we will run in the park",
+    "grammar_target": "VerbTenseError",
+    "expected_is_correct": true,
+    "forbidden_categories": ["VerbTenseError", "WordOrderError"]
+  },
+  {
+    "id": "err_verb_tense_past",
+    "description": "Using present tense with explicit past time marker 'yesterday'",
+    "spanish_sentence": "Ayer compré una bicicleta nueva.",
+    "user_translation": "Yesterday I buy a new bicycle",
+    "grammar_target": "VerbTenseError",
+    "expected_is_correct": false,
+    "expected_categories": ["VerbTenseError"]
+  },
+  {
+    "id": "err_preposition_in_on_at",
+    "description": "Wrong preposition for specific days of the week",
+    "spanish_sentence": "La reunión es el lunes por la mañana.",
+    "user_translation": "The meeting is in Monday morning",
+    "grammar_target": "PrepositionError",
+    "expected_is_correct": false,
+    "expected_categories": ["PrepositionError"]
+  },
+  {
+    "id": "err_article_missing",
+    "description": "Missing indefinite article before singular countable profession",
+    "spanish_sentence": "Mi hermana es arquitecta en Madrid.",
+    "user_translation": "My sister is architect in Madrid",
+    "grammar_target": "ArticleUsageError",
+    "expected_is_correct": false,
+    "expected_categories": ["ArticleUsageError"]
+  },
+  {
+    "id": "err_word_order_adjective",
+    "description": "Spanish noun-adjective order copied into English",
+    "spanish_sentence": "Adoptamos un perro negro muy amigable.",
+    "user_translation": "We adopted a dog black very friendly",
+    "grammar_target": "WordOrderError",
+    "expected_is_correct": false,
+    "expected_categories": ["WordOrderError"]
+  },
+  {
+    "id": "err_false_friend_actually",
+    "description": "Using 'actually' for Spanish 'actualmente' (currently)",
+    "spanish_sentence": "Actualmente vivo cerca de la estación central.",
+    "user_translation": "Actually I live near the central station",
+    "grammar_target": "FalseFriendError",
+    "expected_is_correct": false,
+    "expected_categories": ["FalseFriendError", "VocabularyError"]
+  },
+  {
+    "id": "err_question_formation",
+    "description": "Missing auxiliary 'do/did' in past question",
+    "spanish_sentence": "¿Dónde compraste esos zapatos?",
+    "user_translation": "Where you bought those shoes?",
+    "grammar_target": "QuestionFormationError",
+    "expected_is_correct": false,
+    "expected_categories": ["QuestionFormationError", "WordOrderError", "VerbTenseError"]
+  },
+  {
+    "id": "err_factual_number_mismatch",
+    "description": "Wrong numerical value compared to original Spanish sentence",
+    "spanish_sentence": "El tren sale en quince minutos.",
+    "user_translation": "The train leaves in fifty minutes",
+    "grammar_target": "VocabularyError",
+    "expected_is_correct": false,
+    "expected_categories": ["VocabularyError"]
+  },
+  {
+    "id": "err_conditional_would_in_if_clause",
+    "description": "Using 'would' inside the if-clause of a second conditional",
+    "spanish_sentence": "Si tuviera más tiempo libre, aprendería a tocar el piano.",
+    "user_translation": "If I would have more free time, I would learn to play the piano",
+    "grammar_target": "VerbTenseError",
+    "expected_is_correct": false,
+    "expected_categories": ["VerbTenseError"]
+  },
+  {
+    "id": "err_uncountable_advice",
+    "description": "Pluralizing uncountable noun 'advice'",
+    "spanish_sentence": "Ella me dio muchos consejos útiles.",
+    "user_translation": "She gave me many useful advices",
+    "grammar_target": "Nouns",
+    "expected_is_correct": false,
+    "expected_categories": ["VocabularyError", "ArticleUsageError"]
+  },
+  {
+    "id": "err_gerund_after_enjoy",
+    "description": "Using infinitive instead of gerund after 'enjoy'",
+    "spanish_sentence": "Disfruto cocinar los domingos con mi familia.",
+    "user_translation": "I enjoy to cook on Sundays with my family",
+    "grammar_target": "Verbals",
+    "expected_is_correct": false,
+    "expected_categories": ["VerbTenseError", "WordOrderError", "VocabularyError"]
+  }
+]

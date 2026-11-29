@@ -6,6 +6,7 @@ from uuid import UUID
 
 from src.database import get_async_session
 from src.dependencies import get_current_user
+from src.ai_management.quota import require_llm_quota, require_deepl_quota
 from src.models import User
 from . import schemas, services
 from .services import tutor_service
@@ -138,7 +139,7 @@ async def get_ielts_activity_stats(
 
 from .services import deepl_service
 
-@router.post("/deepl/translate", response_model=schemas.DeepLTranslationResponse)
+@router.post("/deepl/translate", response_model=schemas.DeepLTranslationResponse, dependencies=[Depends(require_deepl_quota)])
 async def translate_text_with_deepl(
     payload: schemas.DeepLTranslationRequest,
     user: User = Depends(get_current_user)
@@ -178,7 +179,7 @@ async def get_ielts_unit_content(
         "markdown": content
     }
 
-@router.get("/ielts-path/challenge/generate", response_model=schemas.TranslationChallengeResponse)
+@router.get("/ielts-path/challenge/generate", response_model=schemas.TranslationChallengeResponse, dependencies=[Depends(require_llm_quota)])
 async def generate_ielts_guided_practice(
     level: int,
     unit: int,
@@ -192,8 +193,24 @@ async def generate_ielts_guided_practice(
         unit=unit
     )
 
-@router.post("/translation_challenge/evaluate", response_model=schemas.TranslationEvaluationResponse)
-@router.post("/ielts-path/evaluate", response_model=schemas.TranslationEvaluationResponse)
+@router.post("/ielts-path/challenge/generate", response_model=schemas.TranslationChallengeResponse, dependencies=[Depends(require_llm_quota)])
+async def generate_ielts_guided_practice_post(
+    payload: schemas.IeltsChallengeGenerateRequest,
+    db: AsyncSession = Depends(get_async_session),
+    user: User = Depends(get_current_user)
+):
+    return await tutor_service.generate_ielts_practice_challenge(
+        db=db,
+        user_id=user.id,
+        level=payload.level,
+        unit=payload.unit,
+        previous_sentences=payload.previous_sentences,
+        previous_topics=payload.previous_topics,
+        exercise_index=payload.exercise_index
+    )
+
+@router.post("/translation_challenge/evaluate", response_model=schemas.TranslationEvaluationResponse, dependencies=[Depends(require_llm_quota)])
+@router.post("/ielts-path/evaluate", response_model=schemas.TranslationEvaluationResponse, dependencies=[Depends(require_llm_quota)])
 async def evaluate_challenge(
     request: schemas.TranslationEvaluationRequest,
     db: AsyncSession = Depends(get_async_session),
@@ -270,7 +287,7 @@ async def get_smart_review_suggestion(
 
 from .services import listening_tutor_service
 
-@router.post("/ielts-listening/challenge/generate", response_model=schemas.ListeningChallengeResponse)
+@router.post("/ielts-listening/challenge/generate", response_model=schemas.ListeningChallengeResponse, dependencies=[Depends(require_llm_quota)])
 async def generate_ielts_listening_challenge(
     level: int,
     unit: int,
@@ -279,7 +296,7 @@ async def generate_ielts_listening_challenge(
 ):
     return await listening_tutor_service.generate_listening_challenge(db, user.id, level, unit)
 
-@router.post("/ielts-listening/evaluate", response_model=schemas.TranslationEvaluationResponse)
+@router.post("/ielts-listening/evaluate", response_model=schemas.TranslationEvaluationResponse, dependencies=[Depends(require_llm_quota)])
 async def evaluate_ielts_listening_challenge(
     request: schemas.TranslationEvaluationRequest,
     db: AsyncSession = Depends(get_async_session),

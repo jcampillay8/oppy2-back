@@ -33,9 +33,13 @@ def create_admin_access_token(subject: str | Any, expires_delta: timedelta = Non
 
 
 def is_email_allowed(email: str | None) -> bool:
-    """Verifica si el correo pertenece al usuario autorizado cuando la app está en modo privado."""
-    if not settings.ALLOWED_USER_EMAIL:
+    """Verifica si el correo está autorizado. Si ALLOWED_USER_EMAIL está vacío, permite acceso abierto.
+    Soporta uno o varios correos separados por coma."""
+    if not settings.ALLOWED_USER_EMAIL or not settings.ALLOWED_USER_EMAIL.strip():
         return True
     if not email:
         return False
-    return email.strip().lower() == settings.ALLOWED_USER_EMAIL.strip().lower()
+    allowed = {e.strip().lower() for e in settings.ALLOWED_USER_EMAIL.split(",") if e.strip()}
+    if not allowed:
+        return True
+    return email.strip().lower() in allowed

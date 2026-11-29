@@ -30,8 +30,14 @@ class GlobalSettings(BaseSettings):
     def get_trusted_hosts(self) -> List[str]:
         return [host.strip() for host in self.TRUSTED_HOSTS.split(",") if host.strip()]
 
-    # --- Acceso Privado (Single-User) ---
-    ALLOWED_USER_EMAIL: Optional[str] = "jcampillayworks@gmail.com"
+    # --- Control de Acceso (vacío/None = abierto; o lista separada por comas) ---
+    ALLOWED_USER_EMAIL: Optional[str] = None
+
+    # --- Cuotas Diarias por Usuario (0 = sin límite) ---
+    DAILY_LLM_QUOTA: int = 150
+    DAILY_DEEPL_QUOTA: int = 50
+    DAILY_TTS_QUOTA: int = 100
+    QUOTA_EXEMPT_EMAILS: Optional[str] = "jcampillayworks@gmail.com"
 
     LOG_LEVEL: int = logging.DEBUG
     SENTRY_DSN: Optional[str] = None

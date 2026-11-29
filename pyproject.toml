@@ -106,7 +106,10 @@ filterwarnings = [
     "ignore::pytest.PytestUnraisableExceptionWarning:pytest.unraisableexception"
 ]
 asyncio_mode = "auto"
-markers = ["integration: Custom mark for integration tests"]
+markers = [
+    "integration: Custom mark for integration tests",
+    "eval: Prompt evaluation harness tests (calls live LLM when RUN_LIVE_EVALS=1)",
+]
 env = ["ENVIRONMENT = test"]
 
 [tool.ruff]

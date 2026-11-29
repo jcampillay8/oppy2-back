@@ -98,6 +98,8 @@ class TranslationChallengeResponse(BaseModel):
     spanish_sentence: str
     ideal_english_translation: str
     grammar_target: str
+    topic: Optional[str] = None
+    difficulty_tier: Optional[str] = None
 
 class ListeningChallengeResponse(BaseModel):
     context: str
@@ -107,10 +109,19 @@ class ListeningChallengeResponse(BaseModel):
     audio_base64: str
     grammar_target: str
     
+class IeltsChallengeGenerateRequest(BaseModel):
+    level: int
+    unit: int
+    previous_sentences: List[str] = Field(default_factory=list)
+    previous_topics: List[str] = Field(default_factory=list)
+    exercise_index: int = Field(default=1, ge=1, le=20)
+
 class TranslationEvaluationRequest(BaseModel):
     user_translation: str
     grammar_target: str
     spanish_sentence: Optional[str] = None
+    unit_title: Optional[str] = None
+    cefr_level: Optional[str] = None
     
 class ErrorFound(BaseModel):
     original_text: str
