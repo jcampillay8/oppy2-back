@@ -1,8 +1,9 @@
 # src/database.py
 # Manejo de fechas y tipos para sesiones asíncronas
-import logging 
+import logging
 from datetime import datetime
-from typing import AsyncGenerator
+from typing import AsyncGenerator, Tuple, Dict, Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 # Cliente Redis asincrónico
 import redis.asyncio as aioredis
@@ -17,13 +18,49 @@ from src.config import settings
 
 logger = logging.getLogger(__name__)
 
+
+def build_async_db_config(raw_url: str | None) -> Tuple[str, Dict[str, Any]]:
+    """
+    Normaliza cualquier URL de PostgreSQL (incluyendo Neon con sslmode/channel_binding
+    y endpoints -pooler) para que funcione correctamente con SQLAlchemy + asyncpg.
+    """
+    if not raw_url:
+        url = (
+            f"postgresql+asyncpg://"
+            f"{settings.DB_USER}:{settings.DB_PASSWORD}@{settings.DB_HOST}:{settings.DB_PORT}/{settings.DB_NAME}"
+        )
+        return url, {}
+
+    url = raw_url.strip()
+    if url.startswith("postgres://"):
+        url = "postgresql+asyncpg://" + url[len("postgres://"):]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+asyncpg://" + url[len("postgresql://"):]
+
+    parts = urlsplit(url)
+    query_params = dict(parse_qsl(parts.query, keep_blank_values=True))
+    connect_args: Dict[str, Any] = {}
+
+    sslmode = query_params.pop("sslmode", None)
+    query_params.pop("channel_binding", None)  # No soportado como kwarg en asyncpg
+
+    if sslmode and sslmode.lower() not in ("disable", "false", "0"):
+        connect_args["ssl"] = True
+
+    # Neon PgBouncer (-pooler) usa transaction pooling: desactivar prepared statement cache
+    if parts.hostname and ("-pooler." in parts.hostname or "neon.tech" in parts.hostname):
+        connect_args.setdefault("ssl", True)
+        connect_args["statement_cache_size"] = 0
+
+    clean_query = urlencode(query_params)
+    clean_url = urlunsplit((parts.scheme, parts.netloc, parts.path, clean_query, parts.fragment))
+    return clean_url, connect_args
+
+
 # ---------------------------------------------
 # 🔗 Construcción de la URL de conexión a PostgreSQL
 
-DATABASE_URL = settings.DATABASE_URL or (
-    f"postgresql+asyncpg://"
-    f"{settings.DB_USER}:{settings.DB_PASSWORD}@{settings.DB_HOST}:{settings.DB_PORT}/{settings.DB_NAME}"
-)
+DATABASE_URL, DB_CONNECT_ARGS = build_async_db_config(settings.DATABASE_URL)
 
 # ---------------------------------------------
 # 🏷️ Metadata con esquema personalizado
@@ -58,13 +95,15 @@ class BaseModel(DeclarativeBase):
         return {field.name: getattr(self, field.name) for field in self.__table__.c}
 
 
-# 🚀 Creación del engine asincrónico de SQLAlchemy optimizado
+# 🚀 Creación del engine asincrónico de SQLAlchemy optimizado (compatible con Neon y local)
+_is_neon = "neon.tech" in DATABASE_URL
 engine = create_async_engine(
-    DATABASE_URL, 
-    pool_size=40,          # Capacidad base del pool
-    max_overflow=20,       # Conexiones extra en picos de tráfico
-    pool_recycle=3600,     # Recicla conexiones cada 1 hora para evitar "stale connections"
-    # Eliminamos AUTOCOMMIT para garantizar la integridad de los datos (ACID)
+    DATABASE_URL,
+    connect_args=DB_CONNECT_ARGS,
+    pool_size=10 if _is_neon else 40,
+    max_overflow=10 if _is_neon else 20,
+    pool_recycle=300 if _is_neon else 3600,
+    pool_pre_ping=True,    # Detecta y reconecta sesiones cerradas por scale-to-zero de Neon
     echo=False             # Cámbialo a True solo para debugging de SQL en consola
 )
 

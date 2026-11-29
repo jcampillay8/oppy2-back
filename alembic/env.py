@@ -16,7 +16,7 @@ from alembic.runtime.environment import EnvironmentContext
 
 # ⭐ 1. AÑADE ESTAS LÍNEAS (Configuración y Base) ⭐
 from src.config import get_settings
-from src.database import BaseModel
+from src.database import BaseModel, build_async_db_config
 
 # 2. Importamos la base y los modelos core
 from src.models import User, Chat, Message
@@ -40,14 +40,13 @@ current_settings = get_settings()
 fileConfig(context.config.config_file_name)
 logger = logging.getLogger("alembic.env")
 
-# Determinar URL de la base de datos
-db_url = str(current_settings.DATABASE_URL) if current_settings.DATABASE_URL else (
-    f"postgresql+asyncpg://{current_settings.DB_USER}:{current_settings.DB_PASSWORD}@"
-    f"{current_settings.DB_HOST}:{current_settings.DB_PORT}/{current_settings.DB_NAME}"
+# Determinar URL de la base de datos (compatible con Neon + asyncpg)
+db_url, db_connect_args = build_async_db_config(
+    str(current_settings.DATABASE_URL) if current_settings.DATABASE_URL else None
 )
 
 config = context.config
-config.set_main_option("sqlalchemy.url", db_url)
+config.set_main_option("sqlalchemy.url", db_url.replace("%", "%%"))
 target_metadata = BaseModel.metadata
 
 def process_revision_directives(context: EnvironmentContext, revision, directives):
@@ -107,6 +106,7 @@ async def run_async_migrations() -> None:
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args=db_connect_args,
     )
 
     try:
