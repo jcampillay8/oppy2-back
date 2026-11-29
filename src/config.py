@@ -64,12 +64,12 @@ class GlobalSettings(BaseSettings):
     WEBSITE_URL: HttpUrl
     API_URL: HttpUrl
 
-    # --- SMTP heredado (sigue por compatibilidad) ---
-    MAIL_USERNAME: str
-    MAIL_PASSWORD: str
-    MAIL_FROM: str
-    MAIL_PORT: int
-    MAIL_SERVER: str
+    # --- SMTP heredado (sigue por compatibilidad; opcional si EMAIL_PROVIDER=resend) ---
+    MAIL_USERNAME: str = ""
+    MAIL_PASSWORD: str = ""
+    MAIL_FROM: str = "noreply@oppychat.com"
+    MAIL_PORT: int = 587
+    MAIL_SERVER: str = "smtp.gmail.com"
     MAIL_FROM_NAME: str = "Tu Aplicación"
     MAIL_STARTTLS: bool = True
     MAIL_SSL_TLS: bool = False

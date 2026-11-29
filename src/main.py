@@ -89,12 +89,27 @@ for router in routers:
 
 add_pagination(app)
 
+
+@app.get("/", tags=["Health"])
+async def root_health():
+    return {"status": "ok", "service": "OppyChat API"}
+
+
+@app.get("/health", tags=["Health"])
+async def health_check():
+    return {"status": "ok"}
+
 # ==============================
 # ⏯️ Startup & Shutdown
 # ==============================
 @app.on_event("startup")
 async def startup():
     logger.info(f"🚀 OppyChat API arrancando en modo: {settings.ENVIRONMENT}")
+
+    if not settings.REDIS_CACHE_ENABLED and not settings.REDIS_URL:
+        logger.info("ℹ️ Redis deshabilitado (REDIS_CACHE_ENABLED=False); omitiendo ping inicial.")
+        app.state.redis = None
+        return
     
     # Construir URL de Redis con contraseña o usar REDIS_URL directa si existe
     if settings.REDIS_URL:
