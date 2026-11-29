@@ -34,6 +34,11 @@ def get_ollama_client() -> AsyncOpenAI:
         )
     return _ollama_client
 
+# Mapa de migración automática para modelos deprecados almacenados en DB
+DEPRECATED_GEMINI_MODEL_ALIASES = {
+    "gemini-2.5-flash-lite": "gemini-3.5-flash-lite",
+}
+
 async def call_gemini_api(
     system_instruction: str,
     user_prompt: str,
@@ -45,9 +50,12 @@ async def call_gemini_api(
     
     start_time = time.monotonic()
     
-    # Usamos el nombre del modelo que viene de la DB
+    # Usamos el nombre del modelo que viene de la DB (con migración segura si está deprecado)
+    resolved_model_name = DEPRECATED_GEMINI_MODEL_ALIASES.get(
+        model_cfg.model_name, model_cfg.model_name
+    )
     model = genai.GenerativeModel(
-        model_name=model_cfg.model_name,
+        model_name=resolved_model_name,
         system_instruction=system_instruction
     )
     

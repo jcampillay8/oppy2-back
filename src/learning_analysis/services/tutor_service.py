@@ -3,6 +3,7 @@ import random
 import re
 from pathlib import Path
 from typing import List, Optional
+from fastapi import HTTPException
 import json_repair
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.ai_management.services import ask_oppy_ai
@@ -399,6 +400,11 @@ async def generate_ielts_practice_challenge(
     )
     
     data = parse_llm_json(raw_response)
+    if data.get("error") == "service_unavailable":
+        raise HTTPException(
+            status_code=503,
+            detail=data.get("message", "El servicio de IA no está disponible temporalmente.")
+        )
     if not data.get("grammar_target") or data.get("grammar_target") == "IELTS Grammar Target":
         data["grammar_target"] = unit_title
     data["topic"] = selected_topic
